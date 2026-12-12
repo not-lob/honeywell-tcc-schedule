@@ -124,6 +124,12 @@ async def test_set_schedule_dry_run_default_false_and_no_writes(
             {"min_temp": "20", "max_temp": "35"},
         ),
         (
+            # Cool is checked against the cool range even in heat mode.
+            {"day": "mon", "period": "wake", "cool": 25},
+            "schedule_invalid_temperature",
+            {"min_temp": "10.0", "max_temp": "20.0"},
+        ),
+        (
             {"day": "mon", "period": "wake", "start": "06:20:00"},
             "schedule_invalid_start",
             None,

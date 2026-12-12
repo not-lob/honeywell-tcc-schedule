@@ -5,7 +5,11 @@ import logging
 
 import pytest
 
-from custom_components.honeywell.schedule import async_get_schedule, async_set_schedule
+from custom_components.honeywell.schedule import (
+    async_get_schedule,
+    async_set_schedule,
+    validate_entries,
+)
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from .fake_portal import PASSWORD, USERNAME, FakePortal, make_client
@@ -19,8 +23,7 @@ async def _set(portal: FakePortal, entries, *, dry_run=False, client=None):
         client or make_client(portal),
         DEVICE,
         entries,
-        min_temp=10,
-        max_temp=35,
+        limits={"heat": (10, 35), "cool": (10, 35)},
         dry_run=dry_run,
     )
 
@@ -315,3 +318,12 @@ async def test_credentials_and_tokens_never_logged(
     assert PASSWORD not in caplog.text
     assert USERNAME not in caplog.text
     assert "tok&en==" not in caplog.text
+
+
+async def test_validation_uses_per_setpoint_limits() -> None:
+    """Heat and cool are each checked against their own range."""
+    limits = {"heat": (20, 35), "cool": (10, 20)}
+    ok = validate_entries([{"day": "mon", "period": "wake", "cool": 15}], limits)
+    assert ok[0]["cool"] == 15
+    with pytest.raises(ServiceValidationError):
+        validate_entries([{"day": "mon", "period": "wake", "heat": 15}], limits)

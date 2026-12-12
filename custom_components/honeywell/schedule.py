@@ -812,10 +812,17 @@ def compute_diff(
     return changes
 
 
+Limits = dict[str, tuple[float, float]]
+
+
 def validate_entries(
-    entries: list[dict[str, Any]], min_temp: float, max_temp: float
+    entries: list[dict[str, Any]], limits: Limits
 ) -> list[dict[str, Any]]:
-    """Validate service input and convert start times to minutes."""
+    """Validate service input and convert start times to minutes.
+
+    ``limits`` maps "heat" and "cool" to that setpoint's own (min, max), so a
+    value is checked against the right range whatever mode the system is in.
+    """
     result: list[dict[str, Any]] = []
     for entry in entries:
         out: dict[str, Any] = {"day": entry["day"], "period": entry["period"]}
@@ -828,6 +835,7 @@ def validate_entries(
             value = entry.get(key)
             if value is None:
                 continue
+            min_temp, max_temp = limits[key]
             if not min_temp <= value <= max_temp:
                 raise _validation_error(
                     "schedule_invalid_temperature",
@@ -871,8 +879,7 @@ async def async_set_schedule(
     device_id: str,
     entries: list[dict[str, Any]],
     *,
-    min_temp: float,
-    max_temp: float,
+    limits: Limits,
     dry_run: bool = False,
 ) -> SetScheduleResult:
     """Validate, diff and apply schedule changes.
@@ -881,7 +888,7 @@ async def async_set_schedule(
     is edited, SendSchedule is called once, and on any failure the pending
     changes are discarded before the error is raised.
     """
-    wanted = validate_entries(entries, min_temp, max_temp)
+    wanted = validate_entries(entries, limits)
     async with _lock_for(client):
         portal = ScheduleClient(client, device_id)
         before = await portal.get_schedule()

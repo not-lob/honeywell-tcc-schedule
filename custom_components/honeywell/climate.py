@@ -599,6 +599,20 @@ class HoneywellUSThermostat(ClimateEntity):
         """Keep the last raw schedule payload for diagnostics."""
         store_last_raw(self.hass, self._device.deviceid, schedule.raw)
 
+    def _schedule_limits(self) -> dict[str, tuple[float, float]]:
+        """Heat and cool setpoint ranges, independent of the current mode."""
+        ui = self._device.raw_ui_data
+        limits: dict[str, tuple[float, float]] = {}
+        for key, prefix in (("heat", "Heat"), ("cool", "Cool")):
+            low = ui.get(f"{prefix}LowerSetptLimit")
+            high = ui.get(f"{prefix}UpperSetptLimit")
+            limits[key] = (
+                (float(low), float(high))
+                if low is not None and high is not None
+                else (self.min_temp, self.max_temp)
+            )
+        return limits
+
     async def async_get_schedule(self) -> ServiceResponse:
         """Return the weekly schedule stored on the thermostat."""
         schedule = await async_get_schedule(self._data.client, self._device.deviceid)
@@ -613,8 +627,7 @@ class HoneywellUSThermostat(ClimateEntity):
             self._data.client,
             self._device.deviceid,
             periods,
-            min_temp=self.min_temp,
-            max_temp=self.max_temp,
+            limits=self._schedule_limits(),
             dry_run=dry_run,
         )
         self._store_schedule_raw(result.schedule)
