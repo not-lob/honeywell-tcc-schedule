@@ -1,0 +1,13 @@
+{
+  "services": {
+    "set_hold_until": {
+      "service": "mdi:clock-end"
+    },
+    "get_schedule": {
+      "service": "mdi:calendar-clock"
+    },
+    "set_schedule": {
+      "service": "mdi:calendar-edit"
+    }
+  }
+}
