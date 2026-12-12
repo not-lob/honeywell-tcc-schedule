@@ -7,9 +7,10 @@ your existing config entry and entities. Climate, humidifier, sensor and switch
 behaviour are unchanged.
 
 **Status:** the schedule endpoints of the Total Connect Comfort portal are
-undocumented and the real response/form formats were never observed while this
-was written. Everything is tested against mocks built from assumptions. Treat
-the first real use as an experiment (see "First run" below).
+undocumented. Verified live on one thermostat (2026-12-12, °C, 4 periods/day):
+reading the schedule, editing a period, sending it to the thermostat, day index 0 =
+Monday, `IsCancelled` marking a turned-off period, and the editor form's 24-hour
+`HH:MM:SS` start time. Honeywell can change these endpoints without notice.
 
 ## Install
 
@@ -21,9 +22,8 @@ the first real use as an experiment (see "First run" below).
 ## Actions
 
 Both are entity actions on `climate` entities of this integration. Temperatures
-are in the thermostat's own unit (the response says which). Day order is
-assumed to start on Monday (index 0); responses include `day_order` and the raw
-day index so you can confirm against the Honeywell app.
+are in the thermostat's own unit (the response says which). Day index 0 is Monday (confirmed against the Honeywell app on a real
+thermostat); responses include `day_order` and the raw day index.
 
 ### `honeywell.get_schedule` (response only)
 

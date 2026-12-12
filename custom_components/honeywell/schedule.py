@@ -36,6 +36,7 @@ _LOGGER = logging.getLogger(__name__)
 
 # Day index 0 is NOT verified. Edit this tuple if a live response shows that
 # index 0 is Sunday (e.g. ("sun", "mon", ...)); everything else follows.
+# Day index 0 is Monday: confirmed live against the Honeywell app (2026-12-12).
 DAY_ORDER: tuple[str, ...] = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 WEEKDAYS: tuple[str, ...] = ("mon", "tue", "wed", "thu", "fri")
 WEEKENDS: tuple[str, ...] = ("sat", "sun")
