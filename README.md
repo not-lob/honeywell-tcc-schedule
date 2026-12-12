@@ -55,8 +55,8 @@ data:
 response_variable: result
 ```
 
-Start times must be on a quarter hour and temperatures within the climate
-entity's min/max. Only periods that actually differ are edited, the changes are
+Start times must be on a quarter hour and temperatures within the thermostat's
+own heat and cool setpoint limits (each checked separately, whatever the mode). Only periods that actually differ are edited, the changes are
 committed once, and on any failure pending edits are discarded and an error is
 raised. The response contains `diff` and the re-read `schedule`.
 
@@ -93,3 +93,10 @@ release of that plugin matches HA 2026.12.0 yet (latest, 0.13.375, pins
 2026.10.4), so the suite was run with 0.13.375 plus two local workarounds: a
 `respx` alias for `respx2`, and importing `_clear_logger_overwrites` from
 `homeassistant.components.logger.helpers`.
+
+
+## License
+
+Apache License 2.0. Most of `custom_components/honeywell` is copied from Home
+Assistant core (Copyright Home Assistant contributors, Apache-2.0); the schedule
+support (`schedule.py` and the related changes) is new.
